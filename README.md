@@ -119,7 +119,7 @@ Data: the Hugging Face dataset [`leoleoasd/firefly-neurips-2026`](https://huggin
 $MCP_DATA_DIR/
 ├── mcp_servers_joined.json               # MCP tool registry (SERVERS_PATH)
 └── data_batches/0/
-    ├── train.jsonl                       # 4068 training tasks (--prompt-data; format: tool_call_agent/DATA_FORMAT.md)
+    ├── train.jsonl                       # 4944 training tasks (--prompt-data; format: tool_call_agent/DATA_FORMAT.md)
     ├── test.jsonl                        # 200 test tasks, same format (evaluate.py --task-file test.jsonl)
     └── dag_trajectories.json             # recorded tool calls replayed by the tool simulator (TRAJECTORY_PATH)
 ```

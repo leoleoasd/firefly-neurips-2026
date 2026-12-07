@@ -15,6 +15,5 @@ DEST="${1:-${MCP_DATA_DIR:-/data/mcp-data}}"
 REPO="${MCP_HF_DATASET:-leoleoasd/firefly-neurips-2026}"
 
 mkdir -p "${DEST}"
-hf download "${REPO}" --repo-type dataset --local-dir "${DEST}" \
-  --include "mcp_servers_joined.json" "data_batches/0/*"
+hf download "${REPO}" --repo-type dataset --local-dir "${DEST}"
 echo "MCP data in ${DEST}; launch with MCP_DATA_DIR=${DEST}"

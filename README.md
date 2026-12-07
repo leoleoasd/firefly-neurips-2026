@@ -221,3 +221,16 @@ MIT — see `LICENSE` (Copyright (c) 2026 Yuxuan Lu).
 ---
 
 Further reading: `CODEBASE_DOCS.md` (module reference), `SCRIPTS_REFERENCE.md` (CLI reference), `docs/` (environment and slime-patch details).
+
+## Citation
+
+```bibtex
+@inproceedings{
+lu2026firefly,
+title={Firefly: Illuminating Large-Scale Verified Tool-Call Data Generation from Real {API}s},
+author={Yuxuan Lu and Ziyi Wang and Yingzhou Lu and Yisi Sang and Jiri Gesi and Xianfeng Tang and Yimeng Zhang and Zhenwei Dai and Hui Liu and Hanqing Lu and Chen Luo and Qi He and Benoit Dumoulin and Jing Huang and Dakuo Wang},
+booktitle={The Fortieth Annual Conference on Neural Information Processing Systems},
+year={2026},
+url={https://openreview.net/forum?id=3cQkNNBh1Q}
+}
+```

@@ -50,7 +50,7 @@ bash scripts/convert_all_checkpoints.sh \
 
 # Evaluate tool_call_agent checkpoints
 python tool_call_agent/evaluate.py --checkpoint /data/checkpoints/mcp/<run>-hf/ \
-  --data-batches /data/mcp-data/data_batches --batch 3 --task-file test_tasks.json \
+  --data-batches /data/mcp-data/data_batches --batch 0 --task-file test_tasks.json \
   --servers /data/mcp-data/mcp_servers_joined.json --tool-mode dag --passes 16 --only-missing
 
 # Lint / format (ruff, excludes thirdparty/)
@@ -80,13 +80,13 @@ uv run ruff check . && uv run ruff format .
 
 ### Key disk paths
 
-`/data/base_models/` (HF weights + torch_dist), `/data/checkpoints/` (`mcp/` = tool_call_agent, `rl_web_agent/` = web_agent), `/data/mcp-data/` (training data).
+`/data/base_models/` (HF weights + torch_dist), `/data/checkpoints/` (`mcp/` = tool_call_agent, `rl_web_agent/` = web_agent), `/data/mcp-data/` (`$MCP_DATA_DIR`: MCP data from Hugging Face, `scripts/download_mcp_data.sh`).
 
 ## Running a tool_call_agent GRPO experiment end-to-end (30B-A3B)
 
 `entrypoint.sh` is the canonical reference (cluster bootstrap + data/model prep + reward infra + training). On an already-bootstrapped cluster with `/data` populated, a run is **reward infra first, then training** (reward calls resolve the judge through the Ray registry, so the RM must be up before rollout reaches scoring).
 
-**0. Prereqs (usually already on `/data`):** training data `/data/mcp-data/data_batches/3/training_data.jsonl` (built by `convert_mcp_to_training.py`), `mcp_servers_joined.json`, HF base `/data/base_models/Qwen/Qwen3-30B-A3B-Thinking-2507/`, and torch_dist ref-load `/data/base_models/megatron/qwen3-30B-A3B_torch_dist/`.
+**0. Prereqs (usually already on `/data`):** MCP data in `/data/mcp-data/` (`bash scripts/download_mcp_data.sh`: `data_batches/0/train.jsonl`, `dag_trajectories.json`, `mcp_servers_joined.json`), HF base `/data/base_models/Qwen/Qwen3-30B-A3B-Thinking-2507/`, and torch_dist ref-load `/data/base_models/megatron/qwen3-30B-A3B_torch_dist/`.
 
 **1. RM router** (key `rm_router`, 0 GPU): `python scripts/rm_router.py` — self-submits as a detached `ray job ... --no-wait` and returns immediately. Wait until it appears in the registry before starting workers.
 
@@ -116,7 +116,7 @@ In `sglang_job.py`, `--num-nodes N` = N independent replicas (each registers as 
 
 1. **Convert all iters → HF** (`evaluate.py` only reads HF format): `bash scripts/convert_all_checkpoints.sh --input-dir /data/checkpoints/mcp/<run> --output-dir /data/checkpoints/mcp/<run>-hf --origin-hf-dir /data/base_models/Qwen/Qwen3-30B-A3B-Thinking-2507`. Sequential, ~5 min/ckpt, skips already-converted.
 2. **Reuse the training judge infra** — the `rm_router` + `rm_worker`s are still registered, so eval needs no new RM. `evaluate.py` launches its own policy SGLang server per checkpoint (`--num-gpus`/`--tp`) on free GPUs and routes judge + tool-sim through the registry.
-3. **Match the prior eval hyperparams** (recorded in each `eval_results/eval_*.json` `metadata`; cross-check `--task-file` against the doc since it is *not* recorded). The canonical 30B-A3B config: `--data-batches /data/mcp-data/data_batches --batch 3 --task-file test_tasks.json --tool-mode dag --tool-call-parser qwen --max-rounds 10 --num-tasks 100 --passes 16 --parallel 400 --seed 42 --num-gpus 1`, `JUDGE_MODEL=/data/base_models/Qwen/Qwen3-30B-A3B-Thinking-2507`. Point `--checkpoint` at the `-hf/` parent (globs all `iter_*`), `--output /data/checkpoints/mcp/eval_results --only-missing`. Results: `pass_at_k` per checkpoint; aggregate the latest file per iter.
+3. **Match the prior eval hyperparams** (recorded in each `eval_results/eval_*.json` `metadata`; cross-check `--task-file` against the doc since it is *not* recorded). The canonical 30B-A3B config: `--data-batches /data/mcp-data/data_batches --batch 0 --task-file test_tasks.json --tool-mode dag --tool-call-parser qwen --max-rounds 10 --num-tasks 100 --passes 16 --parallel 400 --seed 42 --num-gpus 1`, `JUDGE_MODEL=/data/base_models/Qwen/Qwen3-30B-A3B-Thinking-2507`. Point `--checkpoint` at the `-hf/` parent (globs all `iter_*`), `--output /data/checkpoints/mcp/eval_results --only-missing`. Results: `pass_at_k` per checkpoint; aggregate the latest file per iter.
 
 **Plotting:** `notebooks/eval_plots.ipynb` builds pass@k-vs-step curves from `eval_results/`. Add a run by appending `model_prefix -> (display_name, base_ckpt_name, color)` to `TRAINED_MODELS` (base eval `Qwen__Qwen3-30B-A3B-Thinking-2507` gives the step-0 point).
 

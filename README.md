@@ -103,7 +103,7 @@ Secrets are not baked into the image; provide `WANDB_API_KEY` and `HF_TOKEN` at 
 
 ## Training
 
-All launch scripts only submit a Ray job for `thirdparty/slime/train_async.py`; they do not start/stop the cluster. Cluster path conventions: models in `/data/base_models/`, checkpoints in `/data/checkpoints/`, MCP data in `/data/mcp-data/`.
+All launch scripts only submit a Ray job for `thirdparty/slime/train_async.py`; they do not start/stop the cluster. Cluster path conventions: models in `/data/base_models/`, checkpoints in `/data/checkpoints/`, MCP data in `/data/mcp-data/` (`$MCP_DATA_DIR`).
 
 ### tool_call_agent
 
@@ -113,7 +113,19 @@ All launch scripts only submit a Ray job for `thirdparty/slime/train_async.py`; 
 # run_name:     wandb group / checkpoint subdirectory name
 ```
 
-Training data defaults to `/data/mcp-data/data_batches/3/training_data.jsonl`; regenerate it from MCP tasks with `python tool_call_agent/convert_mcp_to_training.py` (see `tool_call_agent/DATA_FORMAT.md`). Requires `JUDGE_MODEL`, `TRAJECTORY_PATH`, `SERVERS_PATH` and a running RM fleet for the judge/simulator.
+Data: the Hugging Face dataset [`leoleoasd/firefly-neurips-2026`](https://huggingface.co/datasets/leoleoasd/firefly-neurips-2026). `bash scripts/download_mcp_data.sh [dest]` downloads it to `$MCP_DATA_DIR` (default `/data/mcp-data`); the launch scripts and `evaluate.py` read it from there:
+
+```text
+$MCP_DATA_DIR/
+├── mcp_servers_joined.json               # MCP tool registry (SERVERS_PATH)
+└── data_batches/0/
+    ├── train.jsonl                       # 4068 training tasks (--prompt-data; format: tool_call_agent/DATA_FORMAT.md)
+    ├── test.jsonl                        # 200 test tasks, same format
+    ├── test_tasks.json                   # the 200 test tasks in evaluate.py's format (--task-file test_tasks.json)
+    └── dag_trajectories.json             # recorded tool calls replayed by the tool simulator (TRAJECTORY_PATH)
+```
+
+Training also requires `JUDGE_MODEL` and a running RM fleet for the judge/simulator.
 
 ### web_agent
 
@@ -153,7 +165,7 @@ Spins up an SGLang eval server per checkpoint and scores with exact match or the
 python tool_call_agent/evaluate.py \
   --checkpoint /data/checkpoints/mcp/<run>-hf/ \
   --data-batches /data/mcp-data/data_batches \
-  --batch 3 \
+  --batch 0 \
   --task-file test_tasks.json \
   --servers /data/mcp-data/mcp_servers_joined.json \
   --output /data/checkpoints/mcp/eval_results \

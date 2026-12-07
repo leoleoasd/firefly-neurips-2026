@@ -921,7 +921,7 @@ def load_tasks(
 
     all_tasks = []
     for task_file in task_files:
-        # Derive batch_id from directory name (e.g. data_batches/3/valid_tasks.json -> "3")
+        # Derive batch_id from directory name (e.g. data_batches/0/test_tasks.json -> "0")
         batch_id = task_file.parent.name
         with open(task_file) as f:
             tasks = json.load(f)
@@ -1348,8 +1348,8 @@ def main():
     parser.add_argument(
         "--data-batches",
         type=str,
-        default="/tmp/instance_storage/data_batches",
-        help="Path to data batches directory",
+        default=os.path.join(os.environ.get("MCP_DATA_DIR", "/data/mcp-data"), "data_batches"),
+        help="Path to data batches directory (default: $MCP_DATA_DIR/data_batches; scripts/download_mcp_data.sh)",
     )
     parser.add_argument(
         "--batch",
@@ -1360,14 +1360,14 @@ def main():
     parser.add_argument(
         "--task-file",
         type=str,
-        default="valid_tasks.json",
-        help="Name of the task file to load from each batch directory (default: valid_tasks.json)",
+        default="test_tasks.json",
+        help="Name of the task file to load from each batch directory (default: test_tasks.json)",
     )
     parser.add_argument(
         "--servers",
         type=str,
-        default="/tmp/instance_storage/mcp_servers_joined.json",
-        help="Path to servers JSON",
+        default=os.path.join(os.environ.get("MCP_DATA_DIR", "/data/mcp-data"), "mcp_servers_joined.json"),
+        help="Path to servers JSON (default: $MCP_DATA_DIR/mcp_servers_joined.json)",
     )
 
     parser.add_argument("--max-rounds", type=int, default=10, help="Max conversation rounds")

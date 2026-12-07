@@ -40,7 +40,7 @@ uv run python thirdparty/slime/tools/convert_hf_to_torch_dist.py \
 python tool_call_agent/evaluate.py \
   --checkpoint /data/checkpoints/mcp/<run>-hf/ \
   --data-batches /data/mcp-data/data_batches \
-  --batch 3 \
+  --batch 0 \
   --task-file test_tasks.json \
   --servers /data/mcp-data/mcp_servers_joined.json \
   --output /data/checkpoints/mcp/eval_results \
@@ -80,7 +80,7 @@ bash scripts/convert_all_checkpoints.sh \
 
 - `/data/base_models/` — HF model weights and converted torch_dist checkpoints
 - `/data/checkpoints/` — Training checkpoints (`mcp/` for tool_call_agent, `rl_web_agent/` for web_agent)
-- `/data/mcp-data/` — MCP training data (data_batches, mcp_servers_joined.json)
+- `/data/mcp-data/` (`$MCP_DATA_DIR`) — MCP data from Hugging Face (`scripts/download_mcp_data.sh`): `mcp_servers_joined.json`, `data_batches/0/{train.jsonl,test.jsonl,test_tasks.json,dag_trajectories.json}`
 
 # Architecture Notes
 

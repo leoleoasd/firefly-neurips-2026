@@ -229,7 +229,7 @@ class ToolCallSimulator:
         with open(filepath) as f:
             trajectories = json.load(f)
 
-        # Extract batch_id from filepath (e.g., data_batches/3/dag_trajectories.json -> "3")
+        # Extract batch_id from filepath (e.g., data_batches/0/dag_trajectories.json -> "0")
         batch_id = filepath.parent.name
 
         calls_loaded = 0

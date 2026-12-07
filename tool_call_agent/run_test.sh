@@ -33,10 +33,13 @@ source "${MODEL_CONFIG_FILE}"
 
 # ── Task / dataset config (model-independent) ──
 
+# MCP data (scripts/download_mcp_data.sh downloads it from Hugging Face)
+MCP_DATA_DIR="${MCP_DATA_DIR:-/data/mcp-data}"
+
 ROLLOUT_ARGS=(
    --rollout-function-path shared.fully_async_rollout.generate_rollout_fully_async
    --data-source-path shared.data_source.RolloutDataSourceWithExclusion
-   --prompt-data "/data/mcp-data/data_batches/3/training_data.jsonl"
+   --prompt-data "${MCP_DATA_DIR}/data_batches/0/train.jsonl"
    --input-key index
    --metadata-key metadata
    --rollout-shuffle
@@ -91,8 +94,8 @@ CUSTOM_ARGS=(
 RUNTIME_ENV_JSON="{
   \"env_vars\": {
     \"JUDGE_MODEL\": \"/data/base_models/Qwen/Qwen3-30B-A3B\",
-    \"TRAJECTORY_PATH\": \"/data/mcp-data/data_batches/3\",
-    \"SERVERS_PATH\": \"/data/mcp-data/mcp_servers_joined.json\",
+    \"TRAJECTORY_PATH\": \"${MCP_DATA_DIR}/data_batches/0\",
+    \"SERVERS_PATH\": \"${MCP_DATA_DIR}/mcp_servers_joined.json\",
     \"CUDA_DEVICE_MAX_CONNECTIONS\": \"1\",
     \"EXCLUDE_ON_DROP_REASONS\": \"zero_std_1.0\",
     \"MAX_STEP_LAG\": \"2\",

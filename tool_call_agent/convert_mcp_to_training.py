@@ -18,9 +18,9 @@ Supports three tool modes (matching evaluator.py):
 
 Usage:
     python tool_call_agent/convert_mcp_to_training.py \
-        --tasks /tmp/instance_storage/data_batches/3/train_tasks_filtered.json \
+        --tasks /tmp/instance_storage/data_batches/0/train_tasks_filtered.json \
         --servers /tmp/instance_storage/mcp_servers_joined.json \
-        --output /tmp/instance_storage/data_batches/3/training_data.jsonl \
+        --output /tmp/instance_storage/data_batches/0/training_data.jsonl \
         --tool-mode dag
 """
 

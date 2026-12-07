@@ -1,11 +1,10 @@
 # Example cluster orchestration script — adjust bucket names and paths to your environment.
-DATA_BUCKET="${DATA_BUCKET:-your-s3-bucket}"
 MODEL_BUCKET="${MODEL_BUCKET:-your-s3-bucket}"
 
 bash launch_ray.sh
 
-s5cmd cp -s --sp "s3://${DATA_BUCKET}/mcp-data/data_batches/\*" /data/mcp-data/data_batches/
-s5cmd cp -s --sp "s3://${DATA_BUCKET}/mcp-data/mcp_servers_joined.json" /data/mcp-data/mcp_servers_joined.json
+# MCP data (training/test tasks + tool-simulator data) from Hugging Face into $MCP_DATA_DIR (default /data/mcp-data)
+bash scripts/download_mcp_data.sh
 s5cmd cp -s --sp "s3://${MODEL_BUCKET}/base_models/Qwen/Qwen3-235B-A22B-Thinking-2507/\*" /tmp/instance_storage/Qwen/Qwen3-235B-A22B-Thinking-2507/
 
 
@@ -13,11 +12,7 @@ bash scripts/download_convert_model.sh \
      --model Qwen/Qwen3-30B-A3B-Thinking-2507 \
      --config qwen3-30B-A3B
 
-python tool_call_agent/convert_mcp_to_training.py \
-        --tasks /data/mcp-data/data_batches/3/train_tasks_filtered.json \
-        --servers /data/mcp-data/mcp_servers_joined.json \
-        --output /data/mcp-data/data_batches/3/training_data.jsonl \
-        --tool-mode dag
+# data_batches/0/train.jsonl is already in training format (tool_call_agent/convert_mcp_to_training.py --tool-mode dag)
 
 # if on main node:
 python scripts/rm_router.py

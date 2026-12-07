@@ -230,9 +230,13 @@ class Evaluator:
                     tools.append(tool_def)
 
         if self.tool_mode == "dag":
-            # Add all tools from the DAG
-            for step in task.get("all_dag_tool_calls", []):
-                tool_id = step.get("tool_id", "")
+            # Add all tools from the DAG: a task row's metadata (test.jsonl) carries them as tool definitions in
+            # "tools" (convert_mcp_to_training.py --tool-mode dag), named by _normalize_tool_name
+            if "all_dag_tool_calls" in task:
+                dag_tool_ids = [step.get("tool_id", "") for step in task["all_dag_tool_calls"]]
+            else:
+                dag_tool_ids = [self._tool_id_for_name(t["function"]["name"]) for t in task.get("tools", [])]
+            for tool_id in dag_tool_ids:
                 if tool_id and tool_id not in seen_tool_ids:
                     seen_tool_ids.add(tool_id)
                     tool_def = self._make_tool_def(tool_id)
@@ -325,6 +329,14 @@ class Evaluator:
         normalized_server = server_part.replace("@", "").replace("/", "_").replace("-", "_")
 
         return f"{normalized_server}__{tool_name}"
+
+    def _tool_id_for_name(self, normalized_name: str) -> str:
+        """The tool_id of a tool definition name (first tool_info entry with that normalized name), else ''."""
+        if not hasattr(self, "_tool_ids_by_name"):
+            self._tool_ids_by_name: dict[str, str] = {}
+            for tool_id in self.simulator.tool_info:
+                self._tool_ids_by_name.setdefault(self._normalize_tool_name(tool_id), tool_id)
+        return self._tool_ids_by_name.get(normalized_name, "")
 
     def _denormalize_tool_name(self, normalized_name: str, task: dict) -> str:
         """Convert normalized tool name back to tool_id.
@@ -530,7 +542,7 @@ Please provide your answer as a JSON object with this schema:
 
                 # Simulate tool call (with ground truth prioritization)
                 batch_id = task.get("_batch_id", "")
-                task_id = str(task.get("source_request_id", ""))
+                task_id = str(task.get("source_request_id", task.get("task_id", "")))
                 result = await self.simulator.call_tool(tool_id, tool_input, batch_id=batch_id, task_id=task_id)
 
                 debug_log(
@@ -921,10 +933,14 @@ def load_tasks(
 
     all_tasks = []
     for task_file in task_files:
-        # Derive batch_id from directory name (e.g. data_batches/0/test_tasks.json -> "0")
+        # Derive batch_id from directory name (e.g. data_batches/0/test.jsonl -> "0")
         batch_id = task_file.parent.name
         with open(task_file) as f:
-            tasks = json.load(f)
+            if task_file.suffix == ".jsonl":
+                # task rows (train.jsonl / test.jsonl): the task is the row's metadata
+                tasks = [json.loads(line)["metadata"] for line in f if line.strip()]
+            else:
+                tasks = json.load(f)
             for t in tasks:
                 t["_batch_id"] = batch_id
             all_tasks.extend(tasks)
@@ -1360,8 +1376,8 @@ def main():
     parser.add_argument(
         "--task-file",
         type=str,
-        default="test_tasks.json",
-        help="Name of the task file to load from each batch directory (default: test_tasks.json)",
+        default="test.jsonl",
+        help="Name of the task file to load from each batch directory: task rows (.jsonl, e.g. test.jsonl) or a JSON list of raw tasks (default: test.jsonl)",
     )
     parser.add_argument(
         "--servers",

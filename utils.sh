@@ -16,4 +16,4 @@ print('After:', ray.get(registry.dump.remote()))
 "
 
 
-python3 tool_call_agent/evaluate.py --checkpoint /path/to/your/checkpoint-hf/ --num-gpus 4 --num-tasks 100 --batch 0 --task-file test_tasks.json --tool-mode dag --seed 42 --no-pin-node --passes 8 --long-output-threshold 200000000 --only-missing
+python3 tool_call_agent/evaluate.py --checkpoint /path/to/your/checkpoint-hf/ --num-gpus 4 --num-tasks 100 --batch 0 --task-file test.jsonl --tool-mode dag --seed 42 --no-pin-node --passes 8 --long-output-threshold 200000000 --only-missing

@@ -120,8 +120,7 @@ $MCP_DATA_DIR/
 ├── mcp_servers_joined.json               # MCP tool registry (SERVERS_PATH)
 └── data_batches/0/
     ├── train.jsonl                       # 4068 training tasks (--prompt-data; format: tool_call_agent/DATA_FORMAT.md)
-    ├── test.jsonl                        # 200 test tasks, same format
-    ├── test_tasks.json                   # the 200 test tasks in evaluate.py's format (--task-file test_tasks.json)
+    ├── test.jsonl                        # 200 test tasks, same format (evaluate.py --task-file test.jsonl)
     └── dag_trajectories.json             # recorded tool calls replayed by the tool simulator (TRAJECTORY_PATH)
 ```
 
@@ -166,7 +165,7 @@ python tool_call_agent/evaluate.py \
   --checkpoint /data/checkpoints/mcp/<run>-hf/ \
   --data-batches /data/mcp-data/data_batches \
   --batch 0 \
-  --task-file test_tasks.json \
+  --task-file test.jsonl \
   --servers /data/mcp-data/mcp_servers_joined.json \
   --output /data/checkpoints/mcp/eval_results \
   --tool-mode dag \

@@ -6,8 +6,7 @@
 # Layout under dest (what run_grpo_async.sh, run_test.sh and evaluate.py read):
 #   mcp_servers_joined.json               MCP tool registry (SERVERS_PATH)
 #   data_batches/0/train.jsonl            training tasks, {"index", "prompt", "label", "metadata"} (--prompt-data)
-#   data_batches/0/test.jsonl             test tasks, same format
-#   data_batches/0/test_tasks.json        test tasks in evaluate.py's format (--task-file test_tasks.json)
+#   data_batches/0/test.jsonl             test tasks, same format (evaluate.py --task-file test.jsonl)
 #   data_batches/0/dag_trajectories.json  recorded tool calls the tool simulator replays (TRAJECTORY_PATH)
 set -euo pipefail
 
